@@ -1,0 +1,68 @@
+import { useEffect, useState } from "react";
+import { View, Text, Image, StyleSheet, Animated } from "react-native";
+
+export default function LoadingScreen({ onFinish }: { onFinish: () => void }) {
+  const [progress] = useState(new Animated.Value(0));
+
+  useEffect(() => {
+    Animated.timing(progress, {
+      toValue: 100,
+      duration: 2000,
+      useNativeDriver: false
+    }).start(() => {
+      onFinish(); // done loading → go to WebView
+    });
+  }, []);
+
+  const widthInterpolation = progress.interpolate({
+    inputRange: [0, 100],
+    outputRange: ["0%", "100%"]
+  });
+
+  return (
+    <View style={styles.container}>
+      <Image
+        source={require("../assets/images/splash.png")}
+        style={styles.logo}
+        resizeMode="contain"
+      />
+
+      <Text style={styles.text}>Confessly</Text>
+
+      <View style={styles.progressContainer}>
+        <Animated.View style={[styles.progressBar, { width: widthInterpolation }]} />
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: "#FFFFFF",
+    justifyContent: "center",
+    alignItems: "center"
+  },
+  logo: {
+    width: 180,
+    height: 180,
+  },
+  text: {
+    marginTop: 20,
+    fontSize: 26,
+    fontWeight: "600",
+    color: "#000000"
+  },
+  progressContainer: {
+    width: "60%",
+    height: 8,
+    backgroundColor: "#E0E0E0",
+    borderRadius: 5,
+    marginTop: 30,
+    overflow: "hidden"
+  },
+  progressBar: {
+    height: "100%",
+    backgroundColor: "#A777E3", // Purple gradient end color
+  }
+});
